@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Istiqamah">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Istiqamah</title>
+<style>
+:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--line:#38383a;--ink:#fff;--mute:#8e8e93;--green:#30d158;--blue:#0a84ff;--orange:#ff9f0a;--red:#ff453a;--yellow:#ffd60a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input{font:inherit;font-size:16px;width:100%;padding:14px;border-radius:12px;border:0;background:var(--card2);color:var(--ink);outline:none}
+input:focus{box-shadow:0 0 0 2px var(--blue)}
+.hide{display:none!important}
+.screen{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:34px;line-height:1.1;margin:2px 0 14px;font-weight:700;letter-spacing:.2px}
+h2{font-size:20px;margin:26px 4px 10px;font-weight:700}
+.sub,.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;transition:box-shadow .3s}
+.card.done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,var(--green)) 55%,transparent)}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.ic{font-size:26px;width:40px;text-align:center}
+.pill{font-size:13px;font-weight:600;padding:5px 9px;border-radius:99px;background:var(--card2);white-space:nowrap}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.b{flex:1;min-width:56px;height:44px;border-radius:12px;background:var(--card2);font-weight:600;font-size:17px}
+.b.pri{background:color-mix(in srgb,var(--c,var(--blue)) 22%,var(--card2));color:var(--c,var(--blue))}
+.b:active,.chk:active,.pr:active{transform:scale(.94)}
+.big{width:100%;height:50px;border-radius:14px;background:var(--blue);font-weight:600;font-size:17px;margin-top:10px}
+.big.sec{background:var(--card2)}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);font-size:22px;font-weight:700;display:grid;place-items:center;transition:all .2s}
+.chk.on{background:var(--c,var(--green));border-color:var(--c,var(--green));color:#000}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.nav{display:flex;gap:6px;margin-bottom:16px}
+.nav button{width:40px;height:40px;border-radius:50%;background:var(--card);font-size:22px;color:var(--blue)}
+.nav button:disabled{opacity:.3}
+.hero{display:flex;gap:16px;align-items:center}
+.hero .stats{flex:1;display:grid;gap:8px}
+.xp{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:4px}
+.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:9px}
+.prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.pr{display:grid;justify-items:center;gap:4px;padding:8px 0;border-radius:14px;background:var(--card2)}
+.pr span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;transition:all .2s}
+.pr.on span{background:var(--green);border-color:var(--green);color:#000}
+.pr small{font-size:12px;color:var(--mute)}
+.bar{margin-top:10px;font-size:13px}
+.bar .t{position:relative;height:8px;background:var(--card2);border-radius:9px;margin-top:4px}
+.bar .t i{position:absolute;inset:0 auto 0 0;border-radius:9px}
+.bar .t b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.6}
+.dots{display:flex;gap:6px;margin-top:10px}
+.dots span{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+.dots span i{display:block;height:8px;border-radius:9px;background:var(--card2);margin-bottom:4px}
+.dots span.plan i{box-shadow:inset 0 0 0 1.5px var(--c)}
+.dots span.on i{background:var(--c)}
+.dots span.cur{color:var(--ink);font-weight:700}
+.now{background:linear-gradient(135deg,#0a3d2a,#1c1c1e 70%)}
+.now b{font-size:18px}
+.pl{list-style:none;padding:0;margin:10px 0 0}
+.pl li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.pl li time{color:var(--mute);width:46px;font-variant-numeric:tabular-nums}
+.pl li.cur{color:var(--green);font-weight:600}
+.pl li.past{opacity:.45}
+details summary{color:var(--blue);font-size:15px;margin-top:10px;list-style:none;cursor:pointer}
+.grid{overflow-x:auto}
+.grid table{border-collapse:collapse;width:100%}
+.grid td,.grid th{padding:6px 2px;text-align:center;font-size:12px}
+.grid th{color:var(--mute);font-weight:500}
+.grid td:first-child{text-align:left;font-size:14px;white-space:nowrap;padding-right:8px}
+.cell{width:26px;height:26px;border-radius:8px;margin:auto;background:var(--card2)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:18px;padding:14px}
+.tile .v{font-size:28px;font-weight:700;margin-top:4px}
+.tile .mute{font-size:13px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin-top:10px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--card2)}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.badge{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;font-size:12px}
+.badge div{font-size:30px;margin-bottom:4px}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 6px);background:rgba(18,18,18,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--line);z-index:5}
+.tabs button{display:grid;justify-items:center;font-size:11px;color:var(--mute);width:72px}
+.tabs button span{font-size:22px;line-height:1.2}
+.tabs button.on{color:var(--blue)}
+.code{background:var(--card2);border-radius:12px;padding:12px;font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin:6px 0}
+ol.steps{padding-left:20px;margin:8px 0;font-size:15px}
+ol.steps li{margin-bottom:8px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);background:#2c2c2e;padding:12px 18px;border-radius:99px;font-weight:600;font-size:15px;box-shadow:0 8px 30px #000a;transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:30;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.sheetWrap{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end}
+.sheet{width:100%;max-width:560px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.tap{position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.tapTop{display:flex;justify-content:space-between;align-items:center}
+.tapTop button{color:var(--blue);font-weight:600;font-size:17px;padding:10px}
+.tapArea{flex:1;display:grid;place-content:center;text-align:center;border-radius:28px;background:var(--card);margin-top:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tapArea #tapN{font-size:96px;font-weight:700;font-variant-numeric:tabular-nums}
+.tapArea.pulse{animation:pulse .5s}
+@keyframes pulse{50%{background:#0a3d2a}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+.err{color:var(--red);font-size:14px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="setup" class="screen hide">
+  <h1>Istiqamah</h1>
+  <p class="mute">Connect your Supabase project. Find both in Supabase → Project Settings → API Keys / Data API.</p>
+  <form id="setupForm">
+    <p class="sub">Project URL</p>
+    <input id="sUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off" required>
+    <p class="sub">Publishable key</p>
+    <input id="sKey" placeholder="sb_publishable_…" autocapitalize="off" autocorrect="off" required>
+    <button class="big">Connect</button>
+  </form>
+</div>
+
+<div id="auth" class="screen hide">
+  <h1>Welcome</h1>
+  <p class="mute">Sign in, or create your account the first time.</p>
+  <form id="authForm">
+    <input id="aEmail" type="email" placeholder="Email" autocomplete="email" required>
+    <div style="height:10px"></div>
+    <input id="aPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" required minlength="6">
+    <button class="big" data-mode="in">Sign in</button>
+    <button class="big sec" data-mode="up">Create account</button>
+    <div id="aMsg" class="err"></div>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <div id="view" class="screen"></div>
+  <nav class="tabs">
+    <button data-act="tab" data-t="today" class="on"><span>◉</span>Today</button>
+    <button data-act="tab" data-t="week"><span>▦</span>Week</button>
+    <button data-act="tab" data-t="stats"><span>▲</span>Stats</button>
+    <button data-act="tab" data-t="settings"><span>⚙︎</span>Settings</button>
+  </nav>
+</div>
+
+<div id="sheet" class="sheetWrap hide"><div class="sheet" id="sheetBody"></div></div>
+<div id="tap" class="tap hide">
+  <div class="tapTop"><span id="tapName" style="font-weight:700;font-size:20px"></span><button data-act="tapdone">Done</button></div>
+  <div id="tapArea" class="tapArea"><div id="tapN">0</div><div id="tapT" class="mute"></div><div class="mute" style="margin-top:20px">Tap anywhere to count</div></div>
+</div>
+<div id="toast" class="toast"></div>
+<canvas id="fx"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const dow=s=>pd(s).getDay();
+const weekStart=s=>addDays(s,-((dow(s)+1)%7)); // week = Sat..Fri
+const WD=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+const DAYNAME=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fmt=n=>Number(n).toLocaleString('en-US');
+const minS=(a,b)=>a<b?a:b, maxS=(a,b)=>a>b?a:b;
+const pct=f=>Math.round(f*100)+'%';
+const hijri=s=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(pd(s))}catch(e){return ''}};
+const nice=s=>pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+
+/* ---------- your habits ---------- */
+const WORK=[6,0,1,2,3,4], ALL=[0,1,2,3,4,5,6];
+const SEED=[
+ {name:'Prayers at the mosque',icon:'🕌',color:'#30d158',target:5,cfg:{k:'mosque',kind:'prayers',g:'salah'}},
+ {name:'Quran reading',icon:'📖',color:'#0a84ff',target:10,cfg:{k:'quran',kind:'counter',unit:'pages',steps:[1,5],g:'quran'}},
+ {name:'Hifz',icon:'🧠',color:'#bf5af2',target:2,cfg:{k:'hifz',kind:'counter',unit:'pages',steps:[1],stretch:3,g:'quran'}},
+ {name:'Istighfar',icon:'📿',color:'#64d2ff',target:1000,cfg:{k:'istighfar',kind:'dhikr',steps:[10,100],w:1/3,g:'dhikr'}},
+ {name:'Salawat on the Prophet ﷺ',icon:'🤍',color:'#64d2ff',target:300,cfg:{k:'salawat',kind:'dhikr',steps:[10,100],w:1/3,g:'dhikr'}},
+ {name:'Tasbih',icon:'✨',color:'#64d2ff',target:300,cfg:{k:'tasbih',kind:'dhikr',steps:[10,100],w:1/3,g:'dhikr'}},
+ {name:'Steps',icon:'👣',color:'#ff9f0a',target:10000,cfg:{k:'steps',kind:'steps',g:'body'}},
+ {name:'At work by 7:30',icon:'⏰',color:'#ffd60a',target:1,days:WORK,cfg:{k:'work',kind:'toggle',g:'discipline'}},
+ {name:'In bed by 10 pm',icon:'🌙',color:'#5e5ce6',target:1,cfg:{k:'bed',kind:'toggle',g:'discipline'}},
+ {name:'Salat al-Layl',icon:'🌌',color:'#5e5ce6',target:1,frequency:'weekly',weekly:4,cfg:{k:'layl',kind:'wtoggle',g:'week'}},
+ {name:'Gym',icon:'🏋️',color:'#ff375f',target:1,frequency:'weekly',weekly:3,cfg:{k:'gym',kind:'wtoggle',plan:[6,1,3],g:'week'}},
+ {name:'Tafsir lessons',icon:'🎧',color:'#30d158',target:1,frequency:'weekly',weekly:6,cfg:{k:'tafsir',kind:'wcounter',unit:'lessons',g:'week'}}
+];
+const GROUPS=[['salah','Salah'],['quran','Quran'],['dhikr','Adhkar · on your walks'],['body','Body'],['discipline','Discipline'],['week','This week']];
+
+/* Tafsir backlog: lesson 8 was posted Sat 12 Dec 2026; 4 lessons/week, Sat–Tue; 1 done before the app */
+const TAF={baseDate:'2026-12-12',baseLesson:8,doneBefore:1,postDays:[6,0,1,2],perWeek:6};
+
+/* ---------- your daily plan ---------- */
+const PLAN=[
+ ['04:15','Salat al-Layl','Qiyam until 4:45'],
+ ['04:47','Fajr adhan','2 rakat sunnah, then walk to the mosque'],
+ ['05:10','Fajr at the mosque',''],
+ ['05:35','Quran · 5 pages',''],
+ ['05:55','Hifz · 2–3 pages','Fresh mind = best time to memorise'],
+ ['06:15','Morning walk · 2.5 km','≈35 min · Istighfar on the way'],
+ ['06:50','Breakfast & rest',''],
+ ['07:15','Leave for work','At the office by 7:30',WORK],
+ ['07:30','Tafsir lesson','First thing at the office (≈1 h)',WORK],
+ ['12:15','Dhuhr at the mosque','',WORK.concat([])],
+ ['12:15','Jumu‘ah','',[5]],
+ ['13:00','Home · nap','≈1.5 h'],
+ ['15:10','Wake up · wudu',''],
+ ['15:30','Asr at the mosque',''],
+ ['15:45','Quran · 5 pages','Missed Tafsir? Office until Maghrib on a non-gym day'],
+ ['16:05','Walk 2.5 km or meal prep','Salawat & Tasbih on the way'],
+ ['17:47','Maghrib',''],
+ ['18:05','Friends or errands','Missed the morning walk? Walk now'],
+ ['19:10','Isha',''],
+ ['19:40','Gym','Straight home by 21:40',[6,1,3]],
+ ['21:00','Head home','',[0,2,4,5]],
+ ['21:40','Wind down','Phone away · wudu · evening adhkar'],
+ ['22:00','Sleep','Up at 4:15 for Qiyam']
+];
+const planFor=d=>PLAN.filter(p=>!p[3]||p[3].includes(dow(d)));
+
+/* ---------- state ---------- */
+const S={sb:null,user:null,habits:[],H:{},logs:{},health:{},day:today(),tab:'today',wk:weekStart(today()),start:today()};
+const K=(h,d)=>h.id+'|'+d;
+
+/* ---------- data ---------- */
+async function fetchAll(table,cols){
+  let out=[],from=0;
+  for(;;){const {data,error}=await S.sb.from(table).select(cols).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}
+  return out;
+}
+async function loadAll(){
+  let {data:h,error}=await S.sb.from('habits').select('*').order('sort_order');
+  if(error)throw error;
+  if(!h.length){
+    const rows=SEED.map((x,i)=>({name:x.name,icon:x.icon,color:x.color,frequency:x.frequency||'daily',days_of_week:x.days||ALL,weekly_target:x.weekly||null,target_per_day:x.target,sort_order:i,description:JSON.stringify(x.cfg)}));
+    const r=await S.sb.from('habits').insert(rows).select();
+    if(r.error)throw r.error;
+    h=r.data.sort((a,b)=>a.sort_order-b.sort_order);
+  }
+  S.habits=h.filter(x=>x.is_active).map(x=>{let cfg={};try{cfg=JSON.parse(x.description||'{}')}catch(e){}return {...x,cfg}});
+  S.H=Object.fromEntries(S.habits.map(x=>[x.cfg.k,x]));
+  S.logs={};
+  for(const l of await fetchAll('habit_logs','habit_id,log_date,times_done,note'))S.logs[l.habit_id+'|'+l.log_date]=l;
+  S.health={};
+  for(const r of await fetchAll('health_daily','*'))S.health[r.log_date]=r;
+  let st=today();
+  for(const x of S.habits){const c=ds(new Date(x.created_at));if(c<st)st=c}
+  for(const k in S.logs){const d=k.split('|')[1];if(d<st)st=d}
+  S.start=st;
+}
+
+const timers={};
+function queueSave(h,d){
+  const key=K(h,d);clearTimeout(timers[key]);
+  timers[key]=setTimeout(async()=>{
+    const l=S.logs[key];
+    const q=l?S.sb.from('habit_logs').upsert({habit_id:h.id,log_date:d,times_done:l.times_done,note:l.note??null},{onConflict:'habit_id,log_date'})
+             :S.sb.from('habit_logs').delete().eq('habit_id',h.id).eq('log_date',d);
+    const {error}=await q;
+    if(error)toast('⚠️ Not saved — check your connection');
+  },350);
+}
+
+/* ---------- logic ---------- */
+const isW=h=>h.frequency==='weekly';
+const sched=(h,d)=>(h.days_of_week||ALL).includes(dow(d));
+const val=(h,d)=>h.cfg.kind==='steps'?(S.health[d]?.steps||0):(S.logs[K(h,d)]?.times_done||0);
+function prog(h,d){
+  const v=val(h,d),t=h.cfg.kind==='prayers'?5:h.target_per_day;
+  const done=h.cfg.kind==='prayers'?v>=4:v>=t;
+  return {val:v,target:t,frac:Math.min(1,v/t),done};
+}
+function dayScore(d){
+  let s=0,w=0;
+  for(const h of S.habits){if(isW(h)||!sched(h,d))continue;const wt=h.cfg.w||1;w+=wt;s+=wt*prog(h,d).frac}
+  return w?s/w:0;
+}
+function weekCount(h,d){const ws=weekStart(d);let n=0;for(let i=0;i<7;i++)n+=val(h,addDays(ws,i));return n}
+function streak(h){
+  const t=today();
+  if(isW(h)){
+    let w=weekStart(t),n=0;
+    if(weekCount(h,w)<h.weekly_target)w=addDays(w,-7);
+    while(w>=weekStart(S.start)&&weekCount(h,w)>=h.weekly_target){n++;w=addDays(w,-7)}
+    return n;
+  }
+  let d=t,n=0;
+  if(!prog(h,d).done)d=addDays(d,-1);
+  while(d>=S.start){if(sched(h,d)){if(!prog(h,d).done)break;n++}d=addDays(d,-1)}
+  return n;
+}
+function bestRun(test){let best=0,cur=0;for(let d=S.start;d<=today();d=addDays(d,1)){if(test(d)){cur++;best=Math.max(best,cur)}else cur=0}return best}
+function bestStreak(h){let best=0,cur=0;for(let d=S.start;d<=today();d=addDays(d,1)){if(!sched(h,d))continue;if(prog(h,d).done){cur++;best=Math.max(best,cur)}else if(d<today())cur=0}return best}
+function strongStreak(){let d=today(),n=0;if(dayScore(d)<.8)d=addDays(d,-1);while(d>=S.start&&dayScore(d)>=.8){n++;d=addDays(d,-1)}return n}
+function rate(h,days){let a=0,b=0;for(let i=0;i<days;i++){const d=addDays(today(),-i);if(d<S.start)break;if(!sched(h,d))continue;b++;if(prog(h,d).done)a++}return b?a/b:0}
+function mosquePct(from,to){const h=S.H.mosque;if(!h)return 0;let c=0,n=0;for(let d=maxS(from,S.start);d<=to;d=addDays(d,1)){c+=val(h,d);n+=5}return n?c/n:0}
+function total(k){const h=S.H[k];if(!h)return 0;let n=0;for(const key in S.logs)if(key.startsWith(h.id+'|'))n+=S.logs[key].times_done;return n}
+function tafsir(){
+  const t=today();let posted=TAF.baseLesson;
+  for(let d=addDays(TAF.baseDate,1);d<=t;d=addDays(d,1))if(TAF.postDays.includes(dow(d)))posted++;
+  const done=TAF.doneBefore+total('tafsir'),behind=Math.max(0,posted-done);
+  const eta=behind?addDays(t,Math.ceil(behind/(TAF.perWeek-TAF.postDays.length))*7):t;
+  return {posted,done,behind,eta};
+}
+function points(){
+  let p=0;const weeks=new Set();
+  for(let d=S.start;d<=today();d=addDays(d,1)){
+    for(const h of S.habits){
+      const v=val(h,d);
+      if(isW(h)){p+=v*15;weeks.add(weekStart(d));continue}
+      if(!sched(h,d))continue;
+      if(h.cfg.kind==='prayers')p+=v*4;
+      else if(prog(h,d).done)p+=10;
+      if(h.cfg.k==='quran'&&v>10)p+=v-10;
+    }
+    const s=dayScore(d);if(s>=1)p+=50;else if(s>=.8)p+=20;
+  }
+  for(const w of weeks)for(const h of S.habits)if(isW(h)&&weekCount(h,w)>=h.weekly_target)p+=50;
+  return p;
+}
+function level(){let p=points(),L=1,need=200;while(p>=need){p-=need;L++;need=Math.round(need*1.15)}return {L,p,need}}
+function badges(){
+  const H=S.H,qt=total('quran'),t=tafsir();
+  const weeksHit=k=>{const h=H[k];if(!h)return false;for(let w=weekStart(S.start);w<=today();w=addDays(w,7))if(weekCount(h,w)>=h.weekly_target)return true;return false};
+  return [
+   ['🌟','Perfect day','Hit 100% in a day',bestRun(d=>dayScore(d)>=1)>0],
+   ['🔥','On fire','7 strong days in a row',bestRun(d=>dayScore(d)>=.8)>=7],
+   ['💎','Unbreakable','30 strong days in a row',bestRun(d=>dayScore(d)>=.8)>=30],
+   ['🌅','Fajr warrior','Fajr at the mosque 7 days straight',bestRun(d=>(S.logs[K(H.mosque,d)]?.note||'').includes('F'))>=7],
+   ['🌌','Night worshipper','Layl 4× in a week',weeksHit('layl')],
+   ['🏋️','Iron week','Gym 3× in a week',weeksHit('gym')],
+   ['👣','Walker','10k steps 7 days straight',bestRun(d=>(S.health[d]?.steps||0)>=10000)>=7],
+   ['🧠','First juz','Memorise 20 pages',total('hifz')>=20],
+   ['📖','Khatm','Read 604 pages',qt>=604],
+   ['🎧','Caught up','Tafsir backlog cleared',t.behind===0],
+   ['📿','10k istighfar','10,000 istighfar total',total('istighfar')>=10000],
+   ['⏰','Early bird','At work by 7:30 for 3 weeks',bestStreak(H.work)>=18]
+  ];
+}
+
+/* ---------- UI pieces ---------- */
+function ring(f,size,sw,color,inner){
+  const r=(size-sw)/2,c=2*Math.PI*r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex:none"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#2c2c2e" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,f))}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .6s"/>${inner?`<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${size*.38}">${inner}</text>`:''}</svg>`;
+}
+const bar=(label,f,goal,color='var(--green)')=>`<div class="bar"><div class="row"><span class="grow mute">${label}</span><b style="color:${f>=goal?'var(--green)':'var(--ink)'}">${pct(f)}</b></div><div class="t"><i style="width:${Math.min(100,f*100)}%;background:${color}"></i><b style="left:${goal*100}%"></b></div></div>`;
+const pill=h=>{const s=streak(h);return s?`<span class="pill">${isW(h)?'🗓 '+s+' wk':'🔥 '+s}</span>`:''};
+
+function prayerCard(h,d){
+  const set=new Set((S.logs[K(h,d)]?.note||'').split(',').filter(Boolean));
+  const P=[['F','Fajr'],['D',dow(d)===5?'Jumu‘ah':'Dhuhr'],['A','Asr'],['M','Maghrib'],['I','Isha']];
+  const ws=weekStart(d);
+  return `<div class="card ${set.size>=4?'done':''}" style="--c:${h.color}"><div class="row"><span class="ic">${h.icon}</span><div class="grow"><b>${esc(h.name)}</b><div class="mute">${set.size}/5 today · goal 80%</div></div>${pill(h)}</div>
+  <div class="prayers">${P.map(([k,n])=>`<button class="pr ${set.has(k)?'on':''}" data-act="pray" data-h="${h.id}" data-k="${k}"><span>${set.has(k)?'✓':''}</span><small>${n}</small></button>`).join('')}</div>
+  ${bar('This week',mosquePct(ws,minS(addDays(ws,6),today())),.8)}${bar('Last 30 days',mosquePct(addDays(today(),-29),today()),.8)}</div>`;
+}
+function counterCard(h,d){
+  const p=prog(h,d),c=h.cfg,st=c.steps||[1];
+  const extra=c.stretch&&p.val>=c.stretch?' · stretch goal 💪':c.k==='quran'?` · Khatm ${total('quran')%604}/604`:'';
+  return `<div class="card ${p.done?'done':''}" style="--c:${h.color}"><div class="row">${ring(p.frac,44,5,h.color,h.icon)}<div class="grow"><b>${esc(h.name)}</b><div class="mute">${fmt(p.val)} / ${fmt(p.target)} ${c.unit||''}${extra}</div></div>${pill(h)}</div>
+  <div class="btns"><button class="b" data-act="add" data-h="${h.id}" data-n="-${Math.min(...st)}">−</button>${st.map(n=>`<button class="b pri" data-act="add" data-h="${h.id}" data-n="${n}">+${n}</button>`).join('')}${c.kind==='dhikr'?`<button class="b" data-act="tap" data-h="${h.id}">Tap</button>`:''}</div></div>`;
+}
+function stepsCard(h,d){
+  const p=prog(h,d),km=(p.val/1350).toFixed(1),src=S.health[d]?'From Apple Health':'No data yet — tap Edit or set up the Shortcut';
+  return `<div class="card ${p.done?'done':''}" style="--c:${h.color}"><div class="row">${ring(p.frac,44,5,h.color,h.icon)}<div class="grow"><b>${fmt(p.val)} / 10,000 steps</b><div class="mute">≈${km} km · ${src}</div></div>${pill(h)}</div>
+  <div class="btns"><button class="b" data-act="steps" data-d="${d}">Edit</button></div></div>`;
+}
+function toggleCard(h,d){
+  if(!sched(h,d))return `<div class="card" style="opacity:.5"><div class="row"><span class="ic">${h.icon}</span><div class="grow"><b>${esc(h.name)}</b><div class="mute">Rest day</div></div></div></div>`;
+  const on=val(h,d)>0;
+  return `<div class="card ${on?'done':''}" style="--c:${h.color}"><div class="row"><span class="ic">${h.icon}</span><div class="grow"><b>${esc(h.name)}</b><div class="mute">${pct(rate(h,30))} of the last 30 days</div></div>${pill(h)}<button class="chk ${on?'on':''}" data-act="toggle" data-h="${h.id}">${on?'✓':''}</button></div></div>`;
+}
+function weekDots(h,d){
+  const ws=weekStart(d),plan=h.cfg.plan||[];
+  return `<div class="dots">${WD.map((n,i)=>{const x=addDays(ws,i);return `<span class="${val(h,x)>0?'on':''} ${plan.includes(dow(x))?'plan':''} ${x===d?'cur':''}"><i></i>${n}</span>`}).join('')}</div>`;
+}
+function weeklyCard(h,d){
+  const n=weekCount(h,d),tg=h.weekly_target,on=val(h,d)>0,hit=n>=tg;
+  let right=h.cfg.kind==='wtoggle'?`<button class="chk ${on?'on':''}" data-act="toggle" data-h="${h.id}">${on?'✓':''}</button>`:'';
+  let body=`<div class="row"><span class="ic">${h.icon}</span><div class="grow"><b>${esc(h.name)}</b><div class="mute">${n}/${tg} this week${hit?' · target hit 🎉':''}${h.cfg.k==='gym'?' · planned Sat, Mon, Wed':''}</div></div>${pill(h)}${right}</div>${weekDots(h,d)}`;
+  if(h.cfg.kind==='wcounter'){
+    const t=tafsir();
+    body+=`<div class="mute" style="margin-top:10px">Lesson ${t.posted} posted · ${t.done} done · ${t.behind?`<b style="color:var(--orange)">${t.behind} behind</b> · caught up ≈ ${nice(t.eta)} at 6/week`:'<b style="color:var(--green)">All caught up ✓</b>'}</div>
+    <div class="btns"><button class="b" data-act="add" data-h="${h.id}" data-n="-1">−</button><button class="b pri" data-act="add" data-h="${h.id}" data-n="1">+1 lesson · ${val(h,d)} today</button></div>`;
+  }
+  return `<div class="card ${hit?'done':''}" style="--c:${h.color}">${body}</div>`;
+}
+function card(h,d){
+  return ({prayers:prayerCard,counter:counterCard,dhikr:counterCard,steps:stepsCard,toggle:toggleCard,wtoggle:weeklyCard,wcounter:weeklyCard})[h.cfg.kind]?.(h,d)||'';
+}
+function nowCard(){
+  const n=new Date(),t=`${pad(n.getHours())}:${pad(n.getMinutes())}`,items=planFor(today());
+  let i=-1;items.forEach((x,j)=>{if(x[0]<=t)i=j});
+  const cur=i<0?['','Sleep','Rest well — Qiyam at 4:15']:items[i],nx=items[i+1];
+  return `<div class="card now"><div class="mute">Now</div><b>${esc(cur[1])}</b>${cur[2]?`<div class="mute">${esc(cur[2])}</div>`:''}
+  ${nx?`<div style="margin-top:10px" class="mute">Next at ${nx[0]} → <span style="color:var(--ink)">${esc(nx[1])}</span></div>`:''}
+  <details><summary>Full plan for today</summary><ul class="pl">${items.map((x,j)=>`<li class="${j===i?'cur':j<i?'past':''}"><time>${x[0]}</time><span>${esc(x[1])}${x[2]?`<br><span class="mute">${esc(x[2])}</span>`:''}</span></li>`).join('')}</ul></details></div>`;
+}
+
+/* ---------- views ---------- */
+function vToday(){
+  const d=S.day,isT=d===today(),sc=dayScore(d),ss=strongStreak(),lv=level();
+  const col=sc>=1?'#30d158':sc>=.8?'#a6e22e':sc>=.5?'#ff9f0a':'#ff453a';
+  let h=`<div class="top"><div><div class="sub">${DAYNAME[dow(d)]} · ${esc(hijri(d))}</div><h1>${isT?'Today':nice(d)}</h1></div>
+  <div class="nav"><button data-act="prev">‹</button>${isT?'':'<button data-act="gotoday" style="font-size:13px;width:auto;padding:0 12px;border-radius:20px">Today</button>'}<button data-act="next" ${isT?'disabled':''}>›</button></div></div>
+  <div class="card hero">${ring(sc,118,12,col,'')}<div class="stats">
+   <div><div style="font-size:34px;font-weight:700;line-height:1">${pct(sc)}</div><div class="mute">${sc>=1?'Perfect day 🌟':sc>=.8?'Strong day 💪':`${pct(Math.max(0,.8-sc))} to a strong day`}</div></div>
+   <div class="row" style="gap:8px"><span class="pill">🔥 ${ss} day streak</span></div>
+   <div><div class="row"><span class="mute grow">Level ${lv.L}</span><span class="mute">${fmt(lv.p)}/${fmt(lv.need)} XP</span></div><div class="xp"><i style="width:${lv.p/lv.need*100}%"></i></div></div>
+  </div></div>`;
+  if(isT)h+=nowCard();
+  for(const[g,label]of GROUPS){
+    const hs=S.habits.filter(x=>x.cfg.g===g);if(!hs.length)continue;
+    h+=`<h2>${label}</h2>`+hs.map(x=>card(x,d)).join('');
+  }
+  return h;
+}
+function vWeek(){
+  const ws=S.wk,days=WD.map((_,i)=>addDays(ws,i)),t=today();
+  const sc=days.filter(d=>d<=t&&d>=S.start).map(dayScore),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:0;
+  const cell=(h,d)=>{
+    if(d>t)return '<div class="cell" style="opacity:.25"></div>';
+    if(!isW(h)&&!sched(h,d))return '<div class="cell" style="background:none;color:var(--mute)">–</div>';
+    const f=isW(h)?(val(h,d)>0?1:0):prog(h,d).frac;
+    return `<div class="cell" style="background:${f?`color-mix(in srgb,${h.color} ${20+f*80}%,#2c2c2e)`:'#2c2c2e'}"></div>`;
+  };
+  let h=`<div class="top"><div><div class="sub">${nice(ws)} – ${nice(addDays(ws,6))}</div><h1>Week</h1></div><div class="nav"><button data-act="wkprev">‹</button><button data-act="wknext" ${ws>=weekStart(t)?'disabled':''}>›</button></div></div>
+  <div class="tiles"><div class="tile"><div class="mute">Average score</div><div class="v">${pct(avg)}</div></div><div class="tile"><div class="mute">Mosque prayers</div><div class="v">${pct(mosquePct(ws,minS(addDays(ws,6),t)))}</div></div>
+  <div class="tile"><div class="mute">Quran pages</div><div class="v">${weekCount(S.H.quran,ws)}</div></div><div class="tile"><div class="mute">Strong days</div><div class="v">${sc.filter(x=>x>=.8).length}/${sc.length||0}</div></div></div>
+  <h2>Weekly goals</h2>${['layl','gym','tafsir'].map(k=>S.H[k]).filter(Boolean).map(x=>{const n=weekCount(x,ws);return `<div class="card">${bar(`${x.icon} ${esc(x.name)} · ${n}/${x.weekly_target}`,n/x.weekly_target,1,x.color)}</div>`}).join('')}
+  <h2>Every habit</h2><div class="card grid"><table><tr><th></th>${days.map((d,i)=>`<th data-act="goday" data-d="${d}">${WD[i][0]}${WD[i][1]}<br>${pd(d).getDate()}</th>`).join('')}</tr>
+  <tr><td>Score</td>${days.map(d=>`<td data-act="goday" data-d="${d}" style="font-size:11px;font-weight:600">${d<=t&&d>=S.start?pct(dayScore(d)):''}</td>`).join('')}</tr>
+  ${S.habits.map(x=>`<tr><td>${x.icon} ${esc(x.name.length>14?x.name.slice(0,13)+'…':x.name)}</td>${days.map(d=>`<td data-act="goday" data-d="${d}">${cell(x,d)}</td>`).join('')}</tr>`).join('')}</table>
+  <div class="mute" style="margin-top:8px;font-size:13px">Tap a day to open and edit it.</div></div>`;
+  return h;
+}
+function vStats(){
+  const t=today(),lv=level(),tf=tafsir(),qt=total('quran');
+  const cols=16,startW=addDays(weekStart(t),-(cols-1)*7);let cells='';
+  for(let w=0;w<cols;w++)for(let i=0;i<7;i++){const d=addDays(startW,w*7+i);let bg='#1c1c1e';if(d<=t&&d>=S.start){const s=dayScore(d);bg=s>=1?'#30d158':s>=.8?'#24a148':s>=.5?'#1b6b33':s>0?'#123d22':'#2c2c2e'}cells+=`<i style="background:${bg}" title="${d}"></i>`}
+  let steps7=0,n7=0;for(let i=0;i<7;i++){const s=S.health[addDays(t,-i)]?.steps;if(s!=null){steps7+=s;n7++}}
+  return `<div class="sub">Level ${lv.L} · ${fmt(points())} XP total</div><h1>Stats</h1>
+  <div class="tiles">
+   <div class="tile"><div class="mute">Strong-day streak</div><div class="v">🔥 ${strongStreak()}</div><div class="mute">Best ${bestRun(d=>dayScore(d)>=.8)}</div></div>
+   <div class="tile"><div class="mute">Mosque · 30 days</div><div class="v" style="color:${mosquePct(addDays(t,-29),t)>=.8?'var(--green)':'var(--ink)'}">${pct(mosquePct(addDays(t,-29),t))}</div><div class="mute">Goal 80%</div></div>
+   <div class="tile"><div class="mute">Quran read</div><div class="v">${fmt(qt)}</div><div class="mute">Khatm #${Math.floor(qt/604)+1}: ${qt%604}/604</div></div>
+   <div class="tile"><div class="mute">Hifz</div><div class="v">${total('hifz')}</div><div class="mute">pages · ${(total('hifz')/20).toFixed(1)} juz</div></div>
+   <div class="tile"><div class="mute">Tafsir</div><div class="v">${tf.behind?tf.behind+' behind':'✓'}</div><div class="mute">${tf.behind?'Caught up ≈ '+nice(tf.eta):'Keeping pace'}</div></div>
+   <div class="tile"><div class="mute">Steps · 7-day avg</div><div class="v">${n7?fmt(Math.round(steps7/n7)):'–'}</div><div class="mute">Goal 10,000</div></div>
+  </div>
+  <h2>Last 16 weeks</h2><div class="card"><div class="heat">${cells}</div><div class="mute" style="font-size:12px;margin-top:8px">Each square is a day (Sat at the top). Brighter = higher score.</div></div>
+  <h2>Habits</h2><div class="card">${S.habits.map(x=>{const r=isW(x)?null:rate(x,30);return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${x.icon}</span><span class="grow">${esc(x.name)}</span><span class="mute" style="font-size:13px">${isW(x)?`${streak(x)} wk streak`:`🔥${streak(x)} · best ${bestStreak(x)} · ${pct(r)}`}</span></div>`}).join('')}<div class="mute" style="font-size:12px;margin-top:8px">% = days completed in the last 30 days</div></div>
+  <h2>Badges</h2><div class="badges">${badges().map(([i,n,dsc,g])=>`<div class="badge ${g?'':'off'}"><div>${i}</div><b>${n}</b><br><span class="mute">${dsc}</span></div>`).join('')}</div>`;
+}
+function vSettings(){
+  const url=LS.get('sb_url')||'',key=LS.get('sb_key')||'',tok=LS.get('sc_token');
+  return `<h1>Settings</h1>
+  <div class="card"><div class="mute">Signed in as</div><b>${esc(S.user?.email)}</b><button class="big sec" data-act="signout">Sign out</button></div>
+  <h2>Apple Health Shortcut</h2>
+  <div class="card"><p class="mute" style="margin-top:0">Step 1 — create your secret code (only once; making a new one turns off the old one).</p>
+  <button class="big" data-act="token">${tok?'Make a new code':'Create Shortcut code'}</button>
+  ${tok?`<p class="mute">Your code</p><div class="code">${esc(tok)}</div><button class="big sec" data-act="copy" data-v="${esc(tok)}">Copy code</button>`:''}
+  <p class="mute">URL</p><div class="code">${esc(url)}/rest/v1/rpc/log_health</div><button class="big sec" data-act="copy" data-v="${esc(url)}/rest/v1/rpc/log_health">Copy URL</button>
+  <p class="mute">Publishable key</p><div class="code">${esc(key)}</div><button class="big sec" data-act="copy" data-v="${esc(key)}">Copy key</button>
+  <p class="mute" style="margin-top:16px">Step 2 — in the Shortcuts app, new shortcut:</p>
+  <ol class="steps">
+   <li><b>Find Health Samples</b> where Type is <i>Steps</i> and Start Date is <i>Today</i>.</li>
+   <li><b>Calculate Statistics</b> → <i>Sum</i> of Health Samples.</li>
+   <li><b>Format Date</b> → Current Date, Custom format <i>yyyy-MM-dd</i>.</li>
+   <li><b>Get Contents of URL</b> → paste the URL. Method <i>POST</i>. Headers: <i>apikey</i> = your key, <i>Content-Type</i> = <i>application/json</i>. Request Body <i>JSON</i>: <i>p_token</i> (Text) = your code · <i>p_date</i> (Text) = Formatted Date · <i>p_steps</i> (Number) = Statistics.</li>
+   <li>Run it once — the reply should say <i>"ok"</i>.</li>
+   <li>Automation tab → <b>Time of Day</b> (e.g. 12:30, 18:00 and 21:30) → Run Immediately → pick this shortcut.</li>
+  </ol></div>
+  <h2>Connection</h2><div class="card"><div class="mute" style="overflow-wrap:anywhere">${esc(url)}</div><button class="big sec" data-act="reconfig">Change Supabase project</button></div>
+  <p class="mute" style="text-align:center;margin-top:20px">Istiqamah · “The most beloved deeds to Allah are the most consistent, even if small.”</p>`;
+}
+function render(){
+  const v=$('#view');
+  v.innerHTML=({today:vToday,week:vWeek,stats:vStats,settings:vSettings})[S.tab]();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+}
+
+/* ---------- feedback ---------- */
+let tT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2600)}
+const fx=$('#fx'),ctx=fx.getContext('2d');let parts=[],raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n=80){
+  if(reduce)return;
+  fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;
+  const C=['#30d158','#0a84ff','#ffd60a','#ff375f','#bf5af2','#ff9f0a','#64d2ff'];
+  for(let i=0;i<n;i++)parts.push({x:fx.width/2,y:fx.height*.35,vx:(Math.random()-.5)*18*devicePixelRatio,vy:(Math.random()*-14-4)*devicePixelRatio,s:(4+Math.random()*5)*devicePixelRatio,c:C[i%C.length],r:Math.random()*6,life:90+Math.random()*40});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  ctx.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life-->0);
+  for(const p of parts){p.vy+=.45*devicePixelRatio;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=.2;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,p.life/30);ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()}
+  raf=parts.length?requestAnimationFrame(tick):0;
+}
+function changed(h,d,before){
+  const [wasDone,wasScore,wasWeek]=before;
+  if(isW(h)){const n=weekCount(h,d);if(wasWeek<h.weekly_target&&n>=h.weekly_target){confetti(140);toast(`${h.icon} Weekly goal hit: ${h.name}!`);return}}
+  else if(!wasDone&&prog(h,d).done){confetti(50);const s=streak(h);toast(`${h.icon} ${h.name} ✓${s>1&&d===today()?' · 🔥 '+s+' days':''}`)}
+  const sc=dayScore(d);
+  if(wasScore<1&&sc>=1){setTimeout(()=>{confetti(220);toast('🌟 Perfect day! Masha’Allah')},300)}
+  else if(wasScore<.8&&sc>=.8){setTimeout(()=>{confetti(120);toast(`💪 Strong day locked in · 🔥 ${strongStreak()}`)},300)}
+}
+const snap=(h,d)=>[prog(h,d).done,dayScore(d),isW(h)?weekCount(h,d):0];
+function setVal(h,d,n,note){
+  const before=snap(h,d),key=K(h,d);
+  if(n<=0)delete S.logs[key];else S.logs[key]={habit_id:h.id,log_date:d,times_done:n,note:note??S.logs[key]?.note??null};
+  queueSave(h,d);render();changed(h,d,before);
+}
+
+/* ---------- actions ---------- */
+const byId=id=>S.habits.find(x=>x.id===id);
+function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.remove('hide')}
+function closeSheet(){$('#sheet').classList.add('hide')}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+let tapH=null,wake=null;
+const A={
+  tab:b=>{S.tab=b.dataset.t;if(S.tab==='week')S.wk=weekStart(S.day);render();scrollTo(0,0)},
+  prev:()=>{S.day=addDays(S.day,-1);render()},
+  next:()=>{if(S.day<today()){S.day=addDays(S.day,1);render()}},
+  gotoday:()=>{S.day=today();render()},
+  goday:b=>{if(b.dataset.d>today())return;S.day=b.dataset.d;S.tab='today';render();scrollTo(0,0)},
+  wkprev:()=>{S.wk=addDays(S.wk,-7);render()},
+  wknext:()=>{if(S.wk<weekStart(today())){S.wk=addDays(S.wk,7);render()}},
+  add:b=>{const h=byId(b.dataset.h);setVal(h,S.day,Math.max(0,val(h,S.day)+Number(b.dataset.n)))},
+  toggle:b=>{const h=byId(b.dataset.h);setVal(h,S.day,val(h,S.day)>0?0:1)},
+  pray:b=>{
+    const h=byId(b.dataset.h),key=K(h,S.day),set=new Set((S.logs[key]?.note||'').split(',').filter(Boolean)),k=b.dataset.k;
+    set.has(k)?set.delete(k):set.add(k);
+    const note='FDAMI'.split('').filter(x=>set.has(x)).join(',');
+    setVal(h,S.day,set.size,note);
+  },
+  steps:b=>{const d=b.dataset.d;openSheet(`<b style="font-size:20px">Steps · ${nice(d)}</b><p class="mute">The Shortcut fills this automatically. Type a number to set it by hand.</p><input id="stIn" type="number" inputmode="numeric" value="${S.health[d]?.steps??''}" placeholder="e.g. 10500"><button class="big" data-act="saveSteps" data-d="${d}">Save</button><button class="big sec" data-act="close">Cancel</button>`);setTimeout(()=>$('#stIn').focus(),50)},
+  saveSteps:async b=>{
+    const d=b.dataset.d,n=Math.max(0,Math.round(Number($('#stIn').value)||0)),h=S.H.steps,before=snap(h,d);
+    S.health[d]={...(S.health[d]||{}),log_date:d,steps:n};closeSheet();render();changed(h,d,before);
+    const {error}=await S.sb.from('health_daily').upsert({log_date:d,steps:n,updated_at:new Date().toISOString()},{onConflict:'user_id,log_date'});
+    if(error)toast('⚠️ Steps not saved');
+  },
+  close:closeSheet,
+  tap:async b=>{tapH=byId(b.dataset.h);$('#tapName').textContent=tapH.icon+' '+tapH.name;updTap();$('#tap').classList.remove('hide');try{wake=await navigator.wakeLock?.request('screen')}catch(e){}},
+  tapdone:()=>{$('#tap').classList.add('hide');tapH=null;try{wake?.release()}catch(e){}render()},
+  token:async()=>{
+    const {data,error}=await S.sb.rpc('create_shortcut_token');
+    if(error)return toast('⚠️ '+error.message);
+    LS.set('sc_token',data);render();toast('🔑 New code ready — copy it into your Shortcut');
+  },
+  copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);toast('Copied ✓')}catch(e){toast('Press and hold the text to copy')}},
+  signout:async()=>{await S.sb.auth.signOut();location.reload()},
+  reconfig:()=>{LS.del('sb_url');LS.del('sb_key');location.reload()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b,e)});
+function updTap(){const v=val(tapH,S.day);$('#tapN').textContent=fmt(v);$('#tapT').textContent=`of ${fmt(tapH.target_per_day)}`}
+$('#tapArea').addEventListener('pointerdown',e=>{
+  if(!tapH)return;e.preventDefault();
+  const h=tapH,d=S.day,v=val(h,d)+1,before=snap(h,d);
+  S.logs[K(h,d)]={habit_id:h.id,log_date:d,times_done:v,note:null};queueSave(h,d);updTap();
+  if(v%100===0||v%33===0){const a=$('#tapArea');a.classList.remove('pulse');void a.offsetWidth;a.classList.add('pulse')}
+  if(!before[0]&&prog(h,d).done){confetti(80);toast(`${h.icon} ${h.name} complete!`)}
+});
+
+/* ---------- boot ---------- */
+function show(id){['setup','auth','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
+$('#setupForm').addEventListener('submit',e=>{e.preventDefault();LS.set('sb_url',$('#sUrl').value.trim().replace(/\/+$/,''));LS.set('sb_key',$('#sKey').value.trim());boot()});
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const mode=e.submitter?.dataset.mode||'in',email=$('#aEmail').value.trim(),password=$('#aPw').value;
+  $('#aMsg').textContent='…';
+  const r=mode==='up'?await S.sb.auth.signUp({email,password}):await S.sb.auth.signInWithPassword({email,password});
+  if(r.error){$('#aMsg').textContent=r.error.message;return}
+  if(!r.data.session){$('#aMsg').textContent='Account created. Confirm the email Supabase sent you, then sign in.';return}
+  S.user=r.data.session.user;await start();
+});
+async function start(){
+  try{await loadAll()}catch(err){show('auth');$('#aMsg').textContent='Could not load data: '+(err.message||err);return}
+  show('app');render();
+}
+async function boot(){
+  const url=LS.get('sb_url'),key=LS.get('sb_key');
+  if(!url||!key){show('setup');return}
+  try{S.sb=supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){LS.del('sb_url');show('setup');return}
+  const {data}=await S.sb.auth.getSession();
+  if(!data.session){show('auth');return}
+  S.user=data.session.user;await start();
+}
+let lastToday=today();
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||!S.user)return;
+  if(S.day===lastToday)S.day=today();lastToday=today();
+  try{await loadAll();if(!$('#app').classList.contains('hide'))render()}catch(e){}
+});
+boot();
+}
+</script>
+</body>
+</html>
